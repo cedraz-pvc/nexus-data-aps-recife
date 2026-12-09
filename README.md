@@ -24,6 +24,10 @@
   <br><sub>Painel Streamlit – Visão Geral, sobre a base sintética de demonstração.</sub>
 </p>
 
+> 📌 **Entrega individual – Patrícia Cedraz.** Este repositório é um *fork* do repositório da equipe Nexus Data ([RedAkasha/nexus-data-aps-recife](https://github.com/RedAkasha/nexus-data-aps-recife)), usado para a atividade individual de Computação em Nuvem e Big Data. O código, a infraestrutura na Azure e o relato da equipe são do projeto; o **relato individual** está ao fim da seção *Relato de Uso na Prática*.
+>
+> 🌐 **Painel publicado (versão de demonstração, Streamlit Community Cloud):** <https://dashboard-nexusdata.streamlit.app/>
+
 ---
 
 ## Computação em Nuvem (SR2): Nexus Data na Microsoft Azure
@@ -106,6 +110,20 @@ flowchart LR
 - Dados sintéticos destravaram o uso de nuvem pública. Com dados reais do PEC, seriam necessários rede privada, região no Brasil e acordo com a SESAU.
 
 **Próximos passos.** (1) Publicar o painel no Container Apps com os segredos do Key Vault e registrar aqui o link. (2) Ligar o deploy automático por OIDC no GitHub Actions. (3) Automatizar a parada noturna do banco (Azure Functions ou tarefa de automação) e, depois da avaliação, apagar o grupo de recursos.
+
+#### Relato individual – Patrícia Cedraz
+
+No Nexus Data, meu papel principal foi ajudar na gestão do projeto e o contato com a Secretaria de Saúde. A infraestrutura em nuvem da solução — primeiro o painel no Streamlit Community Cloud e o banco PostgreSQL no Neon e, na etapa final, o ambiente na Microsoft Azure (PostgreSQL Flexible Server, Blob Storage e Key Vault) — foi configurada por colegas da equipe. Acompanhei esse processo e usei o painel publicado como o ponto de acesso que o cliente teria à solução, sem precisar instalar nada. Como a Secretaria não liberou os dados reais por causa da LGPD, todo o projeto foi feito com dados sintéticos.
+
+Para entender na prática como essa infraestrutura funciona, fiz por conta própria um estudo com a base do projeto: montei um dashboard no Apache Superset ligado a um banco PostgreSQL. Meu computador não tem permissão de administrador, então não consegui instalar o WSL nem o Docker Desktop. A solução foi o GitHub Codespaces, um ambiente de desenvolvimento que roda numa máquina virtual Linux no Azure, criada sob demanda e acessada pelo navegador. Nele, levantei o PostgreSQL com Docker, carreguei as tabelas da camada Ouro e rodei o Superset em contêineres.
+
+Os desafios foram práticos:
+
+* O endereço de conexão que funcionaria no Windows (`host.docker.internal`) não funciona no Linux do Codespace. Precisei usar o nome do contêiner do banco e ligá-lo à rede do Superset.
+* O ambiente desliga sozinho depois de uns 30 minutos parado. Eu precisava religar a máquina e os contêineres, e acabei aumentando o tempo de inatividade nas configurações.
+* Tomei o cuidado de não deixar a porta do banco pública.
+
+O que aprendi: a nuvem resolve limitações da máquina local, porque fiz tudo sem instalar nada no meu computador. Mas ela tem regras próprias, como rede entre contêineres, tempo de vida do ambiente e exposição de portas. Comparando com a atividade da disciplina em que configurei uma instância EC2 com MySQL na AWS, ficou clara a diferença entre administrar a máquina inteira (IaaS) e receber um ambiente ou serviço pronto, como o Codespaces e o Streamlit Cloud. Também reforcei a importância de separar dados, código e credenciais, sobretudo num projeto com dados de saúde.
 
 ---
 
